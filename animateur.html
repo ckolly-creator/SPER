@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animateur · Qui est le plus susceptible de… ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170d0f);--ink:light-dark(#1d1416,#fbeeee);--soft:light-dark(#6b5a5d,#c9b3b6);--red:light-dark(#d62839,#c8243a);--sun:#ffc93c;--card:light-dark(#fff,#241619);--line:light-dark(#f1dede,#3b272b);--tint:light-dark(#fff1f1,#2c1a1d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff;padding:22px 16px 26px;position:relative;overflow:hidden}
+header .in{max-width:1000px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;position:relative}
+header h1{font-size:clamp(30px,6vw,52px);font-weight:700}
+header h1 span{color:var(--sun)}
+#status{font-weight:800;font-size:14px;background:rgba(0,0,0,.22);padding:6px 12px;border-radius:99px}
+header .dots{position:absolute;inset:0;background:radial-gradient(circle at 12% 30%,rgba(255,255,255,.14) 0 34px,transparent 35px),radial-gradient(circle at 88% 20%,rgba(255,201,60,.35) 0 22px,transparent 23px),radial-gradient(circle at 70% 110%,rgba(255,255,255,.12) 0 70px,transparent 71px)}
+</style>
+<header><div class="dots"></div><div class="in"><h1>Qui est le plus <span>susceptible</span> de… ?</h1><div id="status">Chargement…</div><div style="font-weight:800;opacity:.9">Page de l’animateur</div></div></header>
+
+<style>
+main{max-width:1000px;margin:auto;padding:18px 16px 60px;display:grid;gap:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px}
+.center{text-align:center}
+.card h2{font-size:24px;margin:4px 0 6px}
+.card h2+.hint{margin-top:0}
+.xl{font-size:clamp(28px,5vw,40px)!important}
+.hint{color:var(--soft);font-size:15px;margin:6px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.row.center{justify-content:center}
+.col{display:grid;gap:12px;max-width:420px;margin:16px auto 0}
+input[type=text],textarea{width:100%;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+textarea{min-height:240px;line-height:1.45;resize:vertical}
+.row input[type=text]{flex:1 1 180px}
+.btn{border:0;border-radius:99px;padding:12px 20px;min-height:46px;font-weight:800;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.big{background:var(--red);color:#fff;font-family:Fredoka;font-size:20px;font-weight:600;padding:14px 26px;min-height:54px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.check{display:flex;gap:8px;align-items:center;font-weight:600;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips.center{justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 8px 7px 14px;border-radius:99px;background:var(--c,var(--tint));color:#fff;font-weight:800}
+.chip:not([style]){color:var(--ink);padding-right:14px}
+.chip button{border:0;background:rgba(0,0,0,.2);color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:17px;line-height:1}
+.note{background:var(--tint);border-radius:14px;padding:12px 14px;font-size:15px}
+.share{display:grid;justify-items:center;gap:12px;margin:14px 0}
+#qr{background:#fff;padding:12px;border-radius:16px;line-height:0}
+code{overflow-wrap:anywhere;background:var(--tint);padding:8px 12px;border-radius:10px;font-size:14px}
+</style>
+<main id="app"></main>
+
+<style>
+.stage{background:var(--red);color:#fff;border-radius:26px;padding:clamp(22px,5vw,44px);text-align:center;position:relative;overflow:hidden}
+.stage .count{display:inline-block;background:rgba(0,0,0,.22);border-radius:99px;padding:5px 14px;font-weight:800;font-size:14px;margin:0 0 14px}
+.stage .lead{font-family:Fredoka;font-size:clamp(18px,3vw,24px);margin:0 0 8px;opacity:.9}
+.stage .q{font-size:clamp(28px,5.4vw,52px);font-weight:700}
+.stage .q.small{font-size:clamp(20px,3.4vw,28px);font-weight:600;opacity:.92}
+.winner{font-family:Fredoka;font-weight:700;color:var(--sun);font-size:clamp(56px,13vw,140px);line-height:1;margin:18px 0 6px;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both;overflow-wrap:anywhere}
+.winner.tie{font-size:clamp(40px,8vw,84px)}
+.tielbl{font-weight:800;letter-spacing:.02em}
+@keyframes pop{0%{transform:scale(.2) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.pick{display:flex;align-items:center;gap:10px;border:3px solid transparent;border-radius:18px;padding:10px 12px;min-height:60px;background:var(--tint);font-weight:800;font-size:17px;cursor:pointer;text-align:left}
+.pick .av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-family:Fredoka;font-size:19px}
+.pick.on{border-color:var(--c);background:var(--c);color:#fff}
+.pick.on .av{background:#fff;color:var(--c)}
+.pick.done{opacity:.55}
+.bars{display:grid;gap:12px;margin-top:6px}
+.bar .top{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.bar .track{height:16px;border-radius:99px;background:var(--tint);overflow:hidden;margin:4px 0}
+.bar .fill{height:100%;border-radius:99px;background:var(--c);transition:width .8s}
+.bar .who{font-size:14px;color:var(--soft)}
+.votebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.votebar strong{font-family:Fredoka;font-size:30px}
+.modal{position:fixed;inset:0;background:rgba(20,8,10,.72);display:grid;place-items:center;padding:16px;z-index:20}
+.modal .card{width:min(640px,100%);max-height:90vh;overflow:auto}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 3.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:40;max-width:90vw}
+.podium{display:flex;justify-content:center;align-items:end;gap:10px;margin:18px 0 4px}
+.podium div{background:rgba(0,0,0,.2);border-radius:14px 14px 0 0;padding:10px 12px;min-width:84px;font-weight:800}
+.podium b{display:block;font-family:Fredoka;font-size:28px;color:var(--sun)}
+</style>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const COLS=['#d62839','#1f6fd6','#1f9d5c','#f07b12','#7b4bd8','#d93a8c','#0f9696','#b08600','#5a6b7d','#c2410c','#2563eb','#15803d','#9333ea','#be123c'];
+const col=i=>COLS[i%COLS.length];
+const initial=n=>(String(n).trim()[0]||'?').toUpperCase();
+const clean=n=>String(n??'').replace(/\s+/g,' ').trim().slice(0,30);
+
+const DEFAULT_M=['Alexandre','Christine','Viviane','Lorianne','Christian','Julien'];
+const DEFAULT_Q=[
+"finir la soirée en dansant sur la table",
+"envoyer un message gênant à son ex à 2 h du matin",
+"se réveiller dans une ville sans savoir comment il ou elle y est arrivé·e",
+"se faire tatouer un truc ridicule sur un coup de tête",
+"draguer le serveur ou la serveuse pour avoir un dessert gratuit",
+"partir en vacances avec quelqu'un rencontré la veille",
+"chanter au karaoké une chanson qu'il ou elle ne connaît pas du tout",
+"avoir un compte secret sur une appli de rencontre",
+"mentir sur son âge",
+"faire un discours ému et beaucoup trop long au mariage d'un ami",
+"tomber amoureux·se d'un ou d'une collègue",
+"se faire passer pour quelqu'un d'autre toute une soirée",
+"démissionner par un message vocal",
+"lancer une rumeur juste pour voir jusqu'où elle va",
+"se baigner tout nu dans le lac en plein hiver",
+"oublier le prénom de la personne avec qui il ou elle a passé une soirée",
+"commander à manger à 1 h du matin",
+"refaire la déco de son appartement pendant chaque vacances",
+"liker une photo par erreur",
+"organiser une fête… et ne pas y venir",
+"lire les messages de quelqu'un par-dessus son épaule",
+"faire semblant d'être malade pour éviter une réunion",
+"s'inventer un passé de star",
+"repartir d'une soirée avec la plante du salon de l'hôte",
+"dépenser tout son salaire en un week-end",
+"tomber sous le charme d'un ou d'une inconnue dans le train",
+"participer à une téléréalité",
+"envoyer une photo à la mauvaise conversation de groupe",
+"prendre la parole sans y être invité·e lors d'une séance",
+"se faire refuser l'entrée d'une boîte de nuit",
+"se lancer dans un road trip sans réserver d'hôtel",
+"perdre son téléphone pendant une soirée",
+"écrire un roman très osé sous un pseudonyme",
+"faire un strip-tease pour un pari",
+"ne jamais rendre ce qu'il ou elle a emprunté",
+"avoir une double vie",
+"provoquer un fou rire général pendant un moment sérieux",
+"se faire arrêter pour excès de vitesse",
+"quitter la soirée en douce sans dire au revoir",
+"faire une déclaration d'amour en public",
+"être le premier ou la première à proposer « un dernier verre »",
+"dire « je suis en route » alors qu’il ou elle est encore sous la douche",
+"acheter un appareil à raclette en plein été parce que « à ce prix-là, c’est une affaire »",
+"dire « je vous raconte vite » et commencer l’histoire en 2008",
+"proposer une partie « juste pour rigoler » et demander une revanche jusqu’à ce qu’il ou elle gagne",
+"commander exactement le même plat que son voisin après avoir étudié la carte pendant vingt minutes",
+"se perdre en suivant un GPS, puis accuser le GPS"
+];
+
+const isHost=true;
+let online=false;
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const dec=new TextDecoder();
+const rand5=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
+const mqOpts=()=>({clientId:'qsd'+Math.random().toString(36).slice(2,10),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:30});
+function loadMqtt(){return new Promise(r=>{if(window.mqtt)return r(true);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';s.onload=()=>r(!!window.mqtt);s.onerror=()=>r(false);document.head.append(s)})}
+const parse=p=>{try{return JSON.parse(dec.decode(p))}catch(e){return null}};
+
+let toastT;
+function toast(t){clearTimeout(toastT);$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);toastT=setTimeout(()=>d.remove(),3500)}
+function status(t){$('#status').textContent=t}
+let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+document.addEventListener('click',wake,{once:true});
+const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='confetti';c.innerHTML=Array.from({length:70},()=>`<i style="left:${Math.random()*100}%;background:${[col(0),'#ffc93c',col(1),col(2),'#fff',col(5)][Math.random()*6|0]};animation-delay:${(Math.random()*.9).toFixed(2)}s;animation-duration:${(2.4+Math.random()*1.6).toFixed(2)}s"></i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),5000)}
+
+/* ---------- rendering helpers ---------- */
+function paint(html){
+  const keep={},f=document.activeElement?.id;
+  app.querySelectorAll('input[type=text],textarea').forEach(e=>{if(e.id)keep[e.id]=[e.value,e.selectionStart]});
+  app.innerHTML=html;
+  for(const id in keep){const e=document.getElementById(id);if(e)e.value=keep[id][0]}
+  if(f&&keep[f]){const e=document.getElementById(f);if(e){e.focus();try{e.setSelectionRange(keep[f][1],keep[f][1])}catch(_){}}}
+}
+function stage(st,small){return `<section class="stage"><p class="count">Proposition ${st.i+1} / ${st.N}</p><p class="lead">Qui est le plus susceptible de…</p><h2 class="q ${small?'small':''}">${esc(st.q)}&nbsp;?</h2>`}
+function tally(m,res){const t=m.map(()=>[]);(res?.v||[]).forEach(([n,c])=>{if(t[c])t[c].push(n)});return t}
+function revealHTML(st,res,controls){
+  const t=tally(st.m,res),total=t.reduce((a,b)=>a+b.length,0),max=Math.max(0,...t.map(a=>a.length));
+  const win=max?st.m.filter((_,i)=>t[i].length===max):[];
+  let big=win.length?`${win.length>1?'<p class="tielbl">Égalité !</p>':''}<p class="winner ${win.length>1?'tie':''}">${win.map(esc).join(' & ')}</p>`:'<p class="winner tie">Personne n’a voté !</p>';
+  const rows=st.m.map((n,i)=>({n,i,v:t[i]})).filter(r=>r.v.length).sort((a,b)=>b.v.length-a.v.length);
+  return stage(st,true)+big+`</section><section class="card"><h2>Les votes</h2><p class="hint">${total} vote${total>1?'s':''}</p><div class="bars">${rows.map(r=>`<div class="bar" style="--c:${col(r.i)}"><div class="top"><span>${esc(r.n)}</span><span>${r.v.length}</span></div><div class="track"><div class="fill" style="width:${(r.v.length/total*100).toFixed(1)}%"></div></div><div class="who">Choisi par ${r.v.map(esc).join(', ')}</div></div>`).join('')}</div>${controls}</section>`;
+}
+function endHTML(m,resAll,controls){
+  const wins=m.map(()=>0),pts=m.map(()=>0);
+  Object.values(resAll||{}).forEach(res=>{const t=tally(m,res),max=Math.max(0,...t.map(a=>a.length));t.forEach((a,i)=>{pts[i]+=a.length;if(max&&a.length===max)wins[i]++})});
+  const rk=m.map((n,i)=>({n,i,w:wins[i],p:pts[i]})).sort((a,b)=>b.w-a.w||b.p-a.p);
+  const maxW=Math.max(1,...wins),top=rk.filter(r=>r.w===rk[0].w&&r.w>0);
+  const pod=rk.slice(0,3).filter(r=>r.w>0);
+  return `<section class="stage"><p class="count">Fin de la partie</p><p class="lead">Le titre de « plus susceptible de tout » revient à…</p><p class="winner ${top.length>1?'tie':''}">${top.length?top.map(r=>esc(r.n)).join(' & '):'…personne !'}</p>${pod.length>1?`<div class="podium">${[pod[1],pod[0],pod[2]].filter(Boolean).map(r=>`<div style="height:${r===pod[0]?120:r===pod[1]?90:70}px">${esc(r.n)}<b>${r.w}</b></div>`).join('')}</div>`:''}</section>
+  <section class="card"><h2>Propositions remportées</h2><div class="bars">${rk.map(r=>`<div class="bar" style="--c:${col(r.i)}"><div class="top"><span>${esc(r.n)}</span><span>${r.w} · ${r.p} vote${r.p>1?'s':''} reçu${r.p>1?'s':''}</span></div><div class="track"><div class="fill" style="width:${(r.w/maxW*100).toFixed(1)}%"></div></div></div>`).join('')}</div>${controls}</section>`;
+}
+
+/* ============================================================
+   ANIMATEUR
+   ============================================================ */
+if(isHost){
+  let draft=ls.get('qsd_draft')||{m:DEFAULT_M.slice(),q:DEFAULT_Q.join('\n'),shuffle:true};
+  let S=ls.get('qsd_state'); // {g,ph,m,q,i,res}
+  let net=ls.get('qsd_net'); // {c,b}
+  if(!(net&&typeof net.c==='string'&&BROKERS[net.b]))net=null;
+  let client=null;
+  const pl=new Map(); // nameLower -> {n,t}
+  const code=()=>net?net.c+net.b:'';
+  const base=()=>'qsd-sper/'+code();
+  let votes=new Map(); // nameLower -> [name,v]
+  let localPanel=false,localVoter=null,shareOpen=false;
+  const key=()=>S?S.g+':'+S.i:'';
+  const link=()=>location.protocol.startsWith('http')?new URL('participant.html#'+code(),location.href).href:'';
+  const saveDraft=()=>ls.set('qsd_draft',draft);
+  function save(){ls.set('qsd_state',S);broadcast();render()}
+  function players(){const now=Date.now();return [...pl.values()].filter(p=>now-p.t<80000).map(p=>p.n)}
+  function pub(){if(!S)return {ph:'setup'};return {ph:S.ph,g:S.g,i:S.i,N:S.q.length,q:S.q[S.i]||'',m:S.m,voted:[...votes.values()].map(v=>v[0]),res:S.res,players:players()}}
+  let bt;function broadcast(){clearTimeout(bt);bt=setTimeout(()=>{if(client&&online)client.publish(base()+'/st',JSON.stringify({st:pub(),k:key()}),{qos:1,retain:true})},120)}
+  function liveStatus(){const n=players().length;status(online?`● En ligne · code ${code().toUpperCase()} · ${n} joueur${n>1?'s':''}`:(link()?'Connexion au serveur de jeu…':'Mode un seul appareil'))}
+
+  function onUp(d){
+    if(!d||typeof d!=='object')return;const n=clean(d.n);if(!n)return;const lk=n.toLowerCase();
+    const was=players().some(x=>x.toLowerCase()===lk);pl.set(lk,{n,t:Date.now()});
+    if(d.t==='v'&&S&&S.ph==='vote'&&d.k===key()&&Number.isInteger(d.v)&&d.v>=0&&d.v<S.m.length){votes.set(lk,[n,d.v]);broadcast()}
+    else if(!was)broadcast();
+    live();
+  }
+  function tryBroker(b){return new Promise(res=>{
+    let done=false;const c=mqtt.connect(BROKERS[b],mqOpts());
+    const t=setTimeout(()=>{if(!done){done=true;try{c.end(true)}catch(e){}res(false)}},9000);
+    c.on('connect',()=>{
+      if(!done){done=true;clearTimeout(t);if(!net||net.b!==b){net={c:rand5(),b};ls.set('qsd_net',net)}client=c;res(true)}
+      if(client!==c)return;
+      online=true;c.subscribe(base()+'/up',{qos:1});broadcast();render();
+    });
+    c.on('message',(tp,p)=>{if(client===c&&tp===base()+'/up')onUp(parse(p))});
+    c.on('close',()=>{if(client===c){online=false;liveStatus()}});
+    c.on('error',()=>{});
+  })}
+  async function startNet(){
+    if(!link()){liveStatus();return}
+    status('Connexion au serveur de jeu…');
+    if(!await loadMqtt()){status('Connexion impossible : vérifiez internet');return}
+    const order=net?[net.b,...[0,1,2].filter(x=>x!==net.b)]:[0,1,2];
+    for(const b of order){if(await tryBroker(b))return}
+    status('Serveur de jeu injoignable : réessayez');setTimeout(startNet,10000);
+  }
+  setInterval(()=>{const before=(S&&S.ph)?pub().players?.join('|'):'';live();if(before!==undefined)broadcast()},30000);
+
+  function setupView(){
+    return `    ${framed?'<p class="note">Cette page semble intégrée dans une autre page (iframe). Le lien d’invitation risque de ne pas fonctionner : publiez le fichier HTML comme page à part entière.</p>':''}
+    <section class="card">
+      <h2>1. Les membres du SPER</h2><p class="hint">Les prénoms que l’on pourra désigner (${draft.m.length}).</p>
+      <div class="chips">${draft.m.map((m,i)=>`<span class="chip" style="--c:${col(i)}">${esc(m)}<button data-act="rm" data-i="${i}" aria-label="Retirer ${esc(m)}">×</button></span>`).join('')}</div>
+      <form class="row" data-form="add"><input type="text" id="mem" placeholder="Ajouter un prénom" maxlength="30" autocomplete="off"><button class="btn">Ajouter</button></form>
+      <h2 style="margin-top:22px">2. Les propositions</h2><p class="hint">Une par ligne, sans « Qui est le plus susceptible de ». <b id="qn"></b></p>
+      <textarea id="qs" spellcheck="true">${esc(draft.q)}</textarea>
+      <div class="row"><label class="check"><input type="checkbox" id="shuf" ${draft.shuffle?'checked':''}> Mélanger l’ordre</label><button type="button" data-act="resetq" class="btn ghost">Remettre les propositions de départ</button><button type="button" data-act="resetm" class="btn ghost">Remettre les prénoms</button></div>
+      <div class="row"><button data-act="open" class="btn big">Ouvrir la partie →</button></div>
+      ${link()?'':'<p class="note">Ce fichier est ouvert depuis l’ordinateur : on peut jouer en se passant l’appareil (bouton « Voter sur cet appareil »). Pour que chacun vote depuis son téléphone, mettez le fichier en ligne.</p>'}
+    </section>`;
+  }
+  function shareHTML(){
+    const l=link();
+    if(!l)return '<p class="note">Pour inviter des téléphones, le fichier doit être en ligne (pas ouvert depuis l’ordinateur). En attendant : « Voter sur cet appareil ».</p>';
+    return `<div class="share"><div id="qr"></div><p class="f" style="font-size:28px;margin:0">Code : <b style="letter-spacing:.08em">${esc(code().toUpperCase()||'…')}</b></p><code>${esc(l)}</code><button data-act="copy" class="btn">Copier le lien</button>${online?'':'<p class="hint">Connexion au serveur de jeu… (le code apparaît dans un instant)</p>'}</div>`;
+  }
+  function lobbyView(){
+    return `<section class="card center"><h2 class="xl">Invitez les membres du SPER</h2><p class="hint">Chacun scanne le code ou ouvre le lien, puis entre son prénom. Aucun compte nécessaire.</p>${shareHTML()}
+      <h3>Joueurs connectés</h3><div id="playersBox" class="chips center"></div>
+      <p class="hint">${S.m.length} membres · ${S.q.length} propositions</p>
+      <div class="row center"><button data-act="edit" class="btn ghost">Modifier</button><button data-act="go" class="btn big">Lancer la 1re proposition →</button></div></section>`;
+  }
+  function voteView(){
+    const st=pub();
+    return stage(st)+`<div class="chips center" style="margin-top:18px">${S.m.map((m,i)=>`<span class="chip" style="--c:rgba(0,0,0,.22)">${esc(m)}</span>`).join('')}</div></section>
+    <section class="card"><div class="votebar"><strong id="nv">0</strong><span>vote(s) reçu(s)</span><div id="votedBox" class="chips"></div></div>
+    <div class="row"><button data-act="reveal" class="btn big">Révéler la personne</button><button data-act="local" class="btn ghost">${localPanel?'Masquer le vote ici':'Voter sur cet appareil'}</button><button data-act="skip" class="btn ghost">Passer</button><button data-act="share" class="btn ghost">Inviter</button><button data-act="finish" class="btn ghost">Terminer</button></div>
+    ${localPanel?`<p class="hint">Touchez votre prénom puis votez en secret :</p><div class="grid">${S.m.map((m,i)=>{const done=votes.has(m.toLowerCase());return `<button class="pick ${done?'done':''}" data-act="lvoter" data-i="${i}" style="--c:${col(i)}"><span class="av">${done?'✓':esc(initial(m))}</span>${esc(m)}</button>`}).join('')}</div>`:''}
+    </section>`+(localVoter!=null?`<div class="modal"><div class="card"><h2>Vote secret de ${esc(S.m[localVoter])}</h2><p class="hint">Qui est le plus susceptible de ${esc(S.q[S.i])} ?</p><div class="grid">${S.m.map((m,i)=>`<button class="pick" data-act="lvote" data-i="${i}" style="--c:${col(i)}"><span class="av">${esc(initial(m))}</span>${esc(m)}</button>`).join('')}</div><div class="row"><button data-act="lcancel" class="btn ghost">Annuler</button></div></div></div>`:'');
+  }
+  function render(){
+    let h;
+    if(!S||S.ph==='setup')h=setupView();
+    else if(S.ph==='lobby')h=lobbyView();
+    else if(S.ph==='vote')h=voteView();
+    else if(S.ph==='reveal'){const last=S.i>=S.q.length-1;h=revealHTML(pub(),S.res[S.i],`<div class="row"><button data-act="next" class="btn big">${last?'Voir le classement final →':'Proposition suivante →'}</button><button data-act="share" class="btn ghost">Inviter</button><button data-act="finish" class="btn ghost">Terminer</button></div>`)}
+    else h=endHTML(S.m,S.res,`<div class="row"><button data-act="again" class="btn big">Nouvelle partie</button><button data-act="edit" class="btn ghost">Modifier les propositions</button></div>`);
+    if(shareOpen&&S&&S.ph!=='lobby')h+=`<div class="modal"><div class="card center"><h2>Inviter des joueurs</h2>${shareHTML()}<button data-act="unshare" class="btn ghost">Fermer</button></div></div>`;
+    paint(h);
+    const qr=$('#qr');if(qr&&window.QRCode&&link()&&code()){new QRCode(qr,{text:link(),width:200,height:200,correctLevel:QRCode.CorrectLevel.M})}
+    const qn=$('#qn');if(qn)qn.textContent=countQ()+' propositions';
+    live();
+  }
+  const countQ=()=>($('#qs')?.value??draft.q).split('\n').map(s=>s.trim()).filter(Boolean).length;
+  function live(){
+    liveStatus();
+    const pb=$('#playersBox');if(pb){const p=players();pb.innerHTML=p.length?p.map(n=>`<span class="chip">${esc(n)}</span>`).join(''):'<span class="hint">Personne pour l’instant…</span>'}
+    const nv=$('#nv');if(nv)nv.textContent=votes.size;
+    const vb=$('#votedBox');if(vb)vb.innerHTML=[...votes.values()].map(v=>`<span class="chip">${esc(v[0])} ✓</span>`).join('');
+  }
+  function newQuestion(){votes=new Map();localVoter=null}
+
+  document.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.form==='add'){const inp=$('#mem'),n=clean(inp.value);if(n&&!draft.m.some(x=>x.toLowerCase()===n.toLowerCase())){draft.m.push(n);saveDraft()}inp.value='';render();$('#mem')?.focus()}});
+  document.addEventListener('input',e=>{if(e.target.id==='qs'){draft.q=e.target.value;saveDraft();const qn=$('#qn');if(qn)qn.textContent=countQ()+' propositions'}if(e.target.id==='shuf'){draft.shuffle=e.target.checked;saveDraft()}});
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
+    if(a==='rm'){draft.m.splice(i,1);saveDraft();render()}
+    if(a==='resetq'){draft.q=DEFAULT_Q.join('\n');saveDraft();const t=$('#qs');if(t)t.value=draft.q;$('#qn').textContent=countQ()+' propositions'}
+    if(a==='resetm'){draft.m=DEFAULT_M.slice();saveDraft();render()}
+    if(a==='open'){
+      const q=draft.q.split('\n').map(s=>s.trim().replace(/^qui est le plus susceptible de\s*/i,'').replace(/[?？]\s*$/,'').trim()).filter(Boolean);
+      if(draft.m.length<2){toast('Ajoutez au moins deux prénoms.');return}
+      if(!q.length){toast('Ajoutez au moins une proposition.');return}
+      if(draft.shuffle)for(let k=q.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[q[k],q[j]]=[q[j],q[k]]}
+      S={g:Date.now()%1e9,ph:'lobby',m:draft.m.slice(),q,i:0,res:{}};newQuestion();save();scrollTo(0,0)
+    }
+    if(a==='edit'){if(S){draft.m=S.m.slice();saveDraft()}S={...(S||{}),ph:'setup'};save()}
+    if(a==='go'){S.ph='vote';S.i=0;S.res={};newQuestion();save()}
+    if(a==='local'){localPanel=!localPanel;render()}
+    if(a==='lvoter'){localVoter=i;render()}
+    if(a==='lcancel'){localVoter=null;render()}
+    if(a==='lvote'&&localVoter!=null){const n=S.m[localVoter];votes.set(n.toLowerCase(),[n,i]);localVoter=null;toast('Vote enregistré pour '+n);broadcast();render()}
+    if(a==='reveal'){S.res[S.i]={v:[...votes.values()]};S.ph='reveal';localVoter=null;save();confetti();scrollTo(0,0)}
+    if(a==='skip'){if(S.i<S.q.length-1){S.i++;newQuestion();save()}else{S.ph='end';save()}}
+    if(a==='next'){if(S.i<S.q.length-1){S.i++;S.ph='vote';newQuestion();save();scrollTo(0,0)}else{S.ph='end';save();confetti();scrollTo(0,0)}}
+    if(a==='finish'){shareOpen=false;S.ph='end';save();confetti();scrollTo(0,0)}
+    if(a==='again'){S={g:Date.now()%1e9,ph:'lobby',m:S.m,q:S.q.slice().sort(()=>Math.random()-.5),i:0,res:{}};newQuestion();save()}
+    if(a==='share'){shareOpen=true;render()}
+    if(a==='unshare'){shareOpen=false;render()}
+    if(a==='copy'){navigator.clipboard?.writeText(link()).then(()=>toast('Lien copié !'),()=>toast('Copie impossible, sélectionnez le lien.'))}
+  });
+  if(S&&S.ph==='vote'){} // votes are not kept across reloads
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&client&&!client.connected){try{client.reconnect()}catch(e){}}});
+  render();startNet();
+}
+
+}
+</script>
+</body>
+</html>
